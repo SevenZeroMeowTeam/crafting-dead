@@ -78,6 +78,7 @@
   "message.craftingdead.reward_box_opened": "已打开新人奖励箱，获得随机 TaCZ 枪械 / 对应配件 / 全类型创造弹药盒 / 全套附魔弓 / 箭",
   "quality.craftingdead.mythic": "神话",
   "quality.craftingdead.mythic_tooltip": "无视游戏规则 · 不可破坏 · 伤害×5",
+  "quality.craftingdead.mythic_pickaxe_tooltip": "可挖穿基岩 · 屏障 · 命令方块等不可破坏方块，并获得其掉落物",
   "quality.craftingdead.legendary": "传说",
   "quality.craftingdead.hero": "英雄",
   "quality.craftingdead.epic": "史诗",
