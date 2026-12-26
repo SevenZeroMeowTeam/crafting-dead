@@ -19,11 +19,12 @@
 package com.craftingdead.core.mixin;
 
 import java.util.List;
-import org.spongepowered.asm.mixin.Final;
+import javax.annotation.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import com.craftingdead.core.quality.MythicBlockBreak;
 import net.minecraft.core.BlockPos;
@@ -57,66 +58,73 @@ import net.minecraftforge.event.ForgeEventFactory;
 @Mixin(ServerPlayerGameMode.class)
 public class ServerPlayerGameModeMixin {
 
-  @Shadow
-  protected ServerLevel level;
+  /**
+   * 构造时记下的玩家。用 {@code @Unique} 字段而不是 {@code @Shadow}，因为这个工程生成的 refmap
+   * 里没有字段映射，正式环境里原版字段叫 {@code f_9245_} 之类的名字，{@code @Shadow} 会解析失败。
+   */
+  @Unique
+  @Nullable
+  private ServerPlayer craftingDead$player;
 
-  @Shadow
-  @Final
-  protected ServerPlayer player;
-
-  @Shadow
-  private GameType gameModeForPlayer;
+  @Inject(method = "<init>(Lnet/minecraft/server/level/ServerPlayer;)V", at = @At("TAIL"))
+  private void craftingDead$capturePlayer(ServerPlayer player, CallbackInfo ci) {
+    this.craftingDead$player = player;
+  }
 
   @Inject(method = "destroyBlock(Lnet/minecraft/core/BlockPos;)Z", at = @At("HEAD"),
       cancellable = true)
   private void craftingDead$breakUnbreakable(BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
-    // 只处理生存模式：冒险模式的原版限制、创造与旁观都不该被神话镐子绕过
-    if (this.gameModeForPlayer != GameType.SURVIVAL) {
+    ServerPlayer player = this.craftingDead$player;
+    if (player == null) {
       return;
     }
 
-    BlockState state = this.level.getBlockState(pos);
-    if (!MythicBlockBreak.canMine(state, this.level, pos, this.player)) {
+    // 只处理生存模式：冒险模式的原版限制、创造与旁观都不该被神话镐子绕过
+    if (((ServerPlayerGameMode) (Object) this).getGameModeForPlayer() != GameType.SURVIVAL) {
+      return;
+    }
+
+    ServerLevel level = player.serverLevel();
+    BlockState state = level.getBlockState(pos);
+    if (!MythicBlockBreak.canMine(state, level, pos, player)) {
       return;
     }
 
     // 保护 Mod 取消 BreakEvent 时返回 -1，这次破坏就不做了
-    int exp = ForgeHooks.onBlockBreakEvent(this.level, this.gameModeForPlayer, this.player, pos);
+    int exp = ForgeHooks.onBlockBreakEvent(level, GameType.SURVIVAL, player, pos);
     if (exp == -1) {
       cir.setReturnValue(false);
       return;
     }
 
-    ItemStack tool = this.player.getMainHandItem();
-    if (tool.onBlockStartBreak(pos, this.player)) {
+    ItemStack tool = player.getMainHandItem();
+    if (tool.onBlockStartBreak(pos, player)) {
       cir.setReturnValue(false);
       return;
     }
 
     // 掉落必须在移除之前算：命令方块这类带方块实体的方块此时才读得到数据
-    BlockEntity blockEntity =
-        state.hasBlockEntity() ? this.level.getBlockEntity(pos) : null;
+    BlockEntity blockEntity = state.hasBlockEntity() ? level.getBlockEntity(pos) : null;
     List<ItemStack> extraDrops =
-        MythicBlockBreak.extraDrops(state, this.level, pos, this.player, blockEntity);
+        MythicBlockBreak.extraDrops(state, level, pos, player, blockEntity);
 
     ItemStack toolCopy = tool.copy();
-    tool.mineBlock(this.level, state, pos, this.player);
+    tool.mineBlock(level, state, pos, player);
     if (tool.isEmpty() && !toolCopy.isEmpty()) {
-      ForgeEventFactory.onPlayerDestroyItem(this.player, toolCopy, InteractionHand.MAIN_HAND);
+      ForgeEventFactory.onPlayerDestroyItem(player, toolCopy, InteractionHand.MAIN_HAND);
     }
 
-    if (!state.onDestroyedByPlayer(this.level, pos, this.player, true,
-        this.level.getFluidState(pos))) {
+    if (!state.onDestroyedByPlayer(level, pos, player, true, level.getFluidState(pos))) {
       return;
     }
-    state.getBlock().destroy(this.level, pos, state);
-    state.getBlock().playerDestroy(this.level, this.player, pos, state, blockEntity, toolCopy);
+    state.getBlock().destroy(level, pos, state);
+    state.getBlock().playerDestroy(level, player, pos, state, blockEntity, toolCopy);
 
     for (ItemStack drop : extraDrops) {
-      Block.popResource(this.level, pos, drop);
+      Block.popResource(level, pos, drop);
     }
     if (exp > 0) {
-      state.getBlock().popExperience(this.level, pos, exp);
+      state.getBlock().popExperience(level, pos, exp);
     }
 
     cir.setReturnValue(true);
