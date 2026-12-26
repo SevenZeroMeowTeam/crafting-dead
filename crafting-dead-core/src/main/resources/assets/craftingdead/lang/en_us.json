@@ -89,6 +89,7 @@
   "message.craftingdead.reward_box_opened": "Reward box opened: TaCZ AK-47 / 7.62x39 Ammo / Full-enchanted Bow / Arrow",
   "quality.craftingdead.mythic": "Mythic",
   "quality.craftingdead.mythic_tooltip": "Ignores game rules · Unbreakable · Damage x5",
+  "quality.craftingdead.mythic_pickaxe_tooltip": "Mines through bedrock, barriers, command blocks and other unbreakable blocks, and keeps the drops",
   "quality.craftingdead.legendary": "Legendary",
   "quality.craftingdead.hero": "Hero",
   "quality.craftingdead.epic": "Epic",
