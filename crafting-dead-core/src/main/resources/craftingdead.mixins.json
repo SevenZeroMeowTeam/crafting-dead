@@ -6,13 +6,15 @@
   "refmap": "craftingdead.refmap.json",
   "mixins": [
     "AbstractContainerMenuMixin",
+    "BlockBehaviourMixin",
     "BucketItemMixin",
     "DamageSourceMixin",
     "EntityMixin",
     "ItemEntityMixin",
     "ExplosionMixin",
     "LivingEntityMixin",
-    "FriendlyByteBufMixin"
+    "FriendlyByteBufMixin",
+    "ServerPlayerGameModeMixin"
   ],
   "client": [
     "GameRendererMixin",
