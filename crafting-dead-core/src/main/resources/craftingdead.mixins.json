@@ -5,12 +5,14 @@
   "minVersion": "0.8",
   "mixins": [
     "AbstractContainerMenuMixin",
+    "BlockBehaviourMixin",
     "BucketItemMixin",
     "DamageSourceMixin",
     "EntityMixin",
     "ItemEntityMixin",
     "ExplosionMixin",
-    "LivingEntityMixin"
+    "LivingEntityMixin",
+    "ServerPlayerGameModeMixin"
   ],
   "client": [
     "GameRendererMixin",
