@@ -206,6 +206,12 @@ public class QualityEventHandler {
         event.getToolTip().add(2,
             Component.translatable("quality.craftingdead.mythic_tooltip")
                 .withStyle(ChatFormatting.LIGHT_PURPLE));
+        if (QualityHelper.isPickaxe(stack)) {
+          // 神话镐子专属描述：连原版挖不动的方块也能挖穿并拿到掉落物
+          event.getToolTip().add(3,
+              Component.translatable("quality.craftingdead.mythic_pickaxe_tooltip")
+                  .withStyle(ChatFormatting.LIGHT_PURPLE));
+        }
       }
     }
 
