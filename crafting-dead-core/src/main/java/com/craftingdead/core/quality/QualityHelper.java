@@ -46,6 +46,7 @@ import net.minecraft.world.item.HoeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.PickaxeItem;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.Level;
@@ -307,6 +308,18 @@ public final class QualityHelper {
     return item instanceof DiggerItem || item instanceof HoeItem
         || stack.is(TAG_PICKAXES) || stack.is(TAG_SHOVELS)
         || stack.is(TAG_AXES) || stack.is(TAG_HOES);
+  }
+
+  /**
+   * 是否为镐（“神话镐子可挖穿不可破坏方块”规则用）。类与物品标签双判定，
+   * 因此自动兼容其他模组添加的镐。
+   */
+  public static boolean isPickaxe(ItemStack stack) {
+    if (stack.isEmpty()) {
+      return false;
+    }
+    var item = stack.getItem();
+    return item instanceof PickaxeItem || stack.is(TAG_PICKAXES);
   }
 
   /**
